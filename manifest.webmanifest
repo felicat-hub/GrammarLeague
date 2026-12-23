@@ -1,0 +1,11 @@
+{
+  "name": "Grammar League", "short_name": "Grammar League", "lang": "it",
+  "description": "Riporta la tua squadra in Serie A allenando la grammatica inglese, 10 minuti a partita.",
+  "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#8a1230", "theme_color": "#8a1230",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

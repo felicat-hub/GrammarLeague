@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grammar League</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#8a1230">
+<link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grammar League">
+<meta name="claude:search" content="Gioco di allenamento per la grammatica inglese a tema calcio: si sceglie nome e colori della squadra, una nobile decaduta che riparte dalla Serie D, giocando partite da 10 esercizi. Regole in breve, recupero degli errori, promozioni fino alla Serie A e quadro delle regole da riprendere. Quiz, esercizi, ripasso dilazionato.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--c1:#8a1230;--c2:#ffffff;--bg:light-dark(#fff,#121315);--ink:light-dark(#16181c,#f2f2f0);--mut:light-dark(#575c66,#b0b4bc);--line:light-dark(#d4d7dc,#3a3e46);--soft:light-dark(#f3f3f1,#1d1f23);--ok:light-dark(#00703c,#5bd69a);--no:light-dark(#b3201a,#ff8d85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(38px,8vw,60px)}h2{font-size:30px;margin-bottom:14px}
+p{margin:0 0 14px;max-width:62ch}.mut{color:var(--mut)}
+.w{max-width:960px;margin:auto;padding:clamp(24px,5vw,48px) max(16px,4vw)}
+.club{background:var(--c1);color:#fff}.club .w{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,28vw,230px);gap:24px;align-items:center}.club p{margin:12px 0 0}
+svg{display:block;width:100%;height:auto}
+button{font:600 17px/1.3 Barlow,system-ui,sans-serif;min-height:48px;padding:12px 22px;border-radius:8px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}.club button.p{background:#fff;color:#16181c;border-color:#fff;margin-top:20px}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e39a00;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}.steps div{background:var(--soft);padding:12px 10px;font-weight:600;border-top:6px solid var(--line)}.steps .done{border-color:var(--c1)}.steps .now{background:var(--c1);color:#fff;border-color:var(--c1)}.steps small{display:block;font-weight:400;font-size:14px}
+.kits{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kits button{display:flex;gap:10px;align-items:center;border-color:var(--line);padding:10px}.kits button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}.kits i{flex:none;width:36px;height:28px;border:1px solid var(--mut);border-radius:4px}
+.play{max-width:700px;margin:auto}.bar{height:8px;background:var(--line);margin:8px 0 28px}.bar i{display:block;height:100%;background:var(--ink)}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.q{font-size:clamp(23px,4.5vw,30px);line-height:1.3;font-weight:600;margin:4px 0 22px}
+.opts{display:grid;gap:10px}.opts button{text-align:left;border-color:var(--line)}.opts .r{border-color:var(--ok);color:var(--ok);opacity:1}.opts .x{border-color:var(--no);color:var(--no);opacity:1}
+input{width:100%;font:18px Barlow,system-ui,sans-serif;padding:13px 15px;min-height:52px;border:2px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fb{background:var(--soft);padding:18px;margin-top:20px;border-radius:8px}.fb p{margin:0 0 8px}.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}
+.board{background:var(--soft);padding:clamp(20px,4vw,32px);border-radius:8px}.board p{font-size:19px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;text-align:center;margin:0 0 24px}.score .big{font-size:clamp(56px,14vw,96px);white-space:nowrap}.score span{font-weight:600;font-size:20px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 40px}.rules h3{font-size:22px;margin:14px 0 4px}.rules p{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0;margin:0}.rules span{color:var(--mut);text-align:right;flex:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main><script>{
+const KITS=[["Granata e bianco","#8a1230","#ffffff"],["Blu e giallo","#0d3f9c","#ffd21f"],["Nero e arancio","#1b1b1d","#ff7a1a"],["Verde e bianco","#00603a","#ffffff"],["Viola e argento","#532a91","#d9dbe2"],["Petrolio e corallo","#075a66","#ff8a75"]];
+const SER=[["Serie D",3],["Serie C",4],["Serie B",5],["Serie A",0]];
+const OPP=[["Virtus Pontalto","Real Borgoverde","Castelbruno"],["Atletico Valdoro","Montefosco","Portochiaro","Torrelunga"],["Roccascura","Serravento","Stella Acquarossa","Collefiorito","Valtorba"],["Città di Monteluce","Portanera","Fiumalto"]];
+const DAYS=[0,1,2,4,8,16],MAXDAY=2;
+// regole: id, area, nome, consegna per completare, spiegazione, esempio
+const R=[
+["a1","Presente","La -s di he, she, it","Completa al present simple","Con he, she, it il verbo al present simple prende la -s. Attenzione a goes, watches, studies.","I play. She plays."],
+["a2","Presente","Azione in corso","Completa al present continuous","Azione in corso adesso: am, is, are + verbo in -ing.","They are training now."],
+["b1","Domande e negazioni","Don't e doesn't","","Negazione: don't o doesn't + forma base. Con doesn't la -s sparisce dal verbo.","He plays. He doesn't play."],
+["b2","Domande e negazioni","Domande con do e does","","Domanda: Do o Does + soggetto + forma base. Con does la -s sparisce dal verbo.","She lives here. Does she live here?"],
+["a3","Presente","Abitudine o adesso?","Completa con present simple o continuous","Abitudine (always, usually, every day): present simple. Adesso (now, at the moment, Look!): present continuous.","He usually walks. Today he is running."],
+["b4","Domande e negazioni","Con be niente do","","Con be non servono do e does: si inverte per la domanda e si aggiunge not per la negazione.","Is he ready? He isn't ready."],
+["c1","Passato","Verbi regolari","Completa al past simple","Verbi regolari al passato: + -ed, uguale per tutte le persone. Attenzione a studied e stopped.","I play. Yesterday I played."],
+["c2","Passato","Verbi irregolari","Completa al past simple","Molti verbi comuni sono irregolari: go/went, win/won, see/saw, take/took, buy/bought, write/wrote.","We go. Yesterday we went."],
+["b3","Domande e negazioni","Where, what, when","","Parola interrogativa + do o does + soggetto + forma base.","Where does he play?"],
+["c3","Passato","Negazione al passato","","Negazione al passato: didn't + forma base. Il passato è già in didn't.","They won. They didn't win."],
+["a4","Presente","Verbi senza -ing","Completa con la forma giusta al presente","Know, want, like, need, believe di solito non si usano in -ing, nemmeno se parli di adesso.","I need help now."],
+["c4","Passato","Domande al passato","","Domanda al passato: Did + soggetto + forma base.","He went home. Did he go home?"],
+["e1","Essere","Am, is, are","Completa con am, is o are","I am. He, she, it is. You, we, they are. My brother vale he, quindi is.","My brother is tall. My parents are tall."],
+["e2","Essere","Età, fame, freddo","","Età, fame, sete, freddo e sonno in inglese si dicono con be, non con have.","I am 17. I am hungry."],
+["e3","Essere","Il soggetto c'è sempre","","In inglese il soggetto non si toglie. Per tempo atmosferico, ora, giorni e cose si usa it.","It is raining. It is late."],
+["p1","Passato","Was, were + -ing","Completa al past continuous","Azione in corso nel passato: was o were + verbo in -ing. L'azione che la interrompe va al past simple.","I was sleeping when you called."],
+["m1","Modali e futuro","Dopo can, should, must","","Dopo can, should, must va la forma base del verbo: niente to, niente -s, niente passato.","She can swim. You should study."],
+["m2","Modali e futuro","Vietato o non necessario?","","Mustn't: è vietato. Don't have to: non è necessario. La negazione di have to si fa con don't o doesn't.","You mustn't smoke here. You don't have to pay."],
+["m3","Modali e futuro","Will + forma base","Completa con will","Futuro con will: will + forma base, uguale per tutte le persone. Negazione: won't.","I will help you."],
+["k1","Confronti","Più alto di","Completa con il comparativo dell'aggettivo","Aggettivi brevi: -er than (taller than, bigger than). Lunghi: more ... than. Irregolari: better, worse.","My house is bigger than yours."],
+["k2","Confronti","Il più alto, alto come","Completa con il superlativo dell'aggettivo","Superlativo: the tallest, the most difficult, the best. Uguaglianza: as tall as.","He is the best. I am as tall as him."]];
+const ORD="e1 e2 a2 a1 e3 b1 b2 m1 b4 c1 c2 c3 c4 b3 a4 a3 p1 m3 m2 k1 k2".split(" ");R.sort((a,b)=>ORD.indexOf(a[0])-ORD.indexOf(b[0]));
+// esercizi: regola, tipo (m scelta, w completa, n negativa, d domanda, r traduci), testo, opzioni con la prima giusta / risposte accettate
+const E=[
+["a1","m","Our goalkeeper ___ a lot of penalties.",["saves","save","saving","are saving"]],["a1","w","My father ___ (go) to work by train.",["goes"]],["a1","w","She ___ (study) French at school.",["studies"]],["a1","m","The match ___ at three o'clock.",["starts","start","starting","are start"]],["a1","w","Marco ___ (watch) TV after dinner.",["watches"]],
+["a2","w","The players ___ (warm) up right now.",["are warming"]],["a2","w","Look! It ___ (snow).",["is snowing"]],["a2","m","I can't talk now. I ___ my homework.",["am doing","do","doing","am do"]],["a2","w","We ___ (wait) for the bus at the moment.",["are waiting"]],["a2","m","Anna can't answer the phone. She ___ a shower.",["is having","has","having","is have"]],
+["a3","m","We usually ___ on Tuesdays.",["train","are training","trains","training"]],["a3","w","Listen! The fans ___ (sing).",["are singing"]],["a3","w","He ___ (play) tennis every weekend.",["plays"]],["a3","m","Luca ___ dinner right now.",["is cooking","cooks","cook","cooking"]],["a3","w","I always ___ (get) up at seven.",["get"]],
+["a4","m","I ___ a new pair of boots.",["need","am needing","needs","am need"]],["a4","w","Right now she ___ (want) to go home.",["wants"]],["a4","m","Ask Paolo. He ___ the answer.",["knows","is knowing","know","is know"]],["a4","w","The coach ___ (like) this player.",["likes"]],["a4","w","Don't worry, we ___ (believe) you.",["believe"]],
+["b1","m","Our striker ___ with his left foot.",["doesn't shoot","doesn't shoots","don't shoot","not shoots"]],["b1","n","I drink coffee.",["i do not drink coffee"]],["b1","n","She lives in Rome.",["she does not live in rome"]],["b1","n","They play on Mondays.",["they do not play on mondays"]],["b1","m","My parents ___ English.",["don't speak","doesn't speak","aren't speak","not speak"]],
+["b2","m","___ your brother play football?",["Does","Do","Is","Has"]],["b2","d","You like pizza.",["do you like pizza"]],["b2","d","He works here.",["does he work here"]],["b2","d","They train every day.",["do they train every day"]],["b2","m","___ you know this song?",["Do","Are","Does","Is"]],
+["b3","m","What time ___ the match start?",["does","is","do","has"]],["b3","r","Dove vivi?",["where do you live","where are you living"]],["b3","m","Where ___ they train?",["do","are","does","is"]],["b3","r","Che cosa vuoi?",["what do you want"]],["b3","m","What ___ on Sundays?",["do you do","you do","are you do","does you do"]],
+["b4","m","___ you tired?",["Are","Do","Does","Have"]],["b4","n","He is at home.",["he is not at home"]],["b4","d","The referee is ready.",["is the referee ready"]],["b4","d","They are English.",["are they english"]],["b4","m","We ___ late.",["aren't","don't","doesn't","don't are"]],
+["c1","w","The referee ___ (stop) the match five minutes ago.",["stopped"]],["c1","w","I ___ (study) all afternoon yesterday.",["studied"]],["c1","m","She ___ the door and left.",["opened","opens","did opened","was open"]],["c1","w","They ___ (play) well last Sunday.",["played"]],["c1","w","We ___ (watch) a film last night.",["watched"]],
+["c2","w","{T} ___ (win) the match last Sunday.",["won"]],["c2","w","We ___ (go) to the beach last summer.",["went"]],["c2","m","I ___ Sara at the station yesterday.",["saw","seen","see","seed"]],["c2","w","She ___ (take) a lot of photos yesterday.",["took"]],["c2","m","He ___ me a message last night.",["wrote","writed","written","write"]],
+["c3","m","Our captain ___ in the last match.",["didn't score","didn't scored","don't scored","not scored"]],["c3","n","We went to school.",["we did not go to school"]],["c3","n","She called me.",["she did not call me"]],["c3","n","They won the cup.",["they did not win the cup"]],["c3","m","I ___ anything yesterday.",["didn't eat","didn't ate","don't ate","not ate"]],
+["c4","m","___ you see the goal?",["Did","Were","Have","Was"]],["c4","d","He finished his homework.",["did he finish his homework"]],["c4","d","They went to London.",["did they go to london"]],["c4","r","Quando sei arrivato?",["when did you arrive","when did you get here","when did you get there","when did you come"]],["c4","m","What ___ last weekend?",["did you do","did you did","you did","do you did"]],
+// aggiunti in coda: gli indici dei primi 60 sono usati nei progressi salvati
+["e1", "m", "My brother ___ a student.", ["is", "are", "am", "be"]],
+["e1", "w", "My parents ___ (be) at work now.", ["are"]],
+["e1", "w", "My sister ___ (be) 15 years old.", ["is"]],
+["e1", "w", "The stadium ___ (be) near my house.", ["is"]],
+["e1", "w", "I ___ (be) tired today.", ["am"]],
+["e1", "w", "Luca and Paolo ___ (be) good friends.", ["are"]],
+["e1", "m", "You and I ___ in the same team.", ["are", "is", "am", "be"]],
+["e2", "m", "Close the window, please. She ___ cold.", ["is", "has", "have", "does"]],
+["e2", "r", "Ho sete.", ["i am thirsty"]],
+["e2", "r", "Ho 17 anni.", ["i am 17", "i am 17 years old", "i am seventeen", "i am seventeen years old"]],
+["e2", "r", "Mio fratello ha fame.", ["my brother is hungry"]],
+["e2", "r", "Abbiamo freddo.", ["we are cold"]],
+["e2", "c", "The goalkeeper has 30 years.", ["the goalkeeper is 30", "the goalkeeper is 30 years old", "the goalkeeper is thirty", "the goalkeeper is thirty years old"]],
+["e2", "m", "How old ___ your sister?", ["is", "has", "does", "are"]],
+["e3", "m", "What's the weather like? ___", ["It's sunny.", "Is sunny.", "Sunny is.", "It sunny."]],
+["e3", "c", "Is cold today.", ["it is cold today"]],
+["e3", "r", "È tardi.", ["it is late"]],
+["e3", "r", "È lunedì.", ["it is monday"]],
+["e3", "r", "Sono le tre.", ["it is three o'clock", "it is 3 o'clock", "it is three", "it is 3"]],
+["e3", "m", "I like this club because ___ old and famous.", ["it is", "is", "it", "there is"]],
+["e3", "m", "Where is Sara? ___ at school.", ["She is", "Is", "She", "Her is"]],
+["p1", "m", "While we ___, the phone rang.", ["were eating", "was eating", "eating", "are eating"]],
+["p1", "w", "I ___ (have) dinner when you called.", ["was having"]],
+["p1", "w", "They ___ (play) when it started to rain.", ["were playing"]],
+["p1", "w", "At nine o'clock last night she ___ (sleep).", ["was sleeping"]],
+["p1", "w", "The fans ___ (sing) when the team arrived.", ["were singing"]],
+["p1", "c", "I walking home when I saw him.", ["i was walking home when i saw him"]],
+["p1", "m", "He ___ a shower when I arrived.", ["was having", "having", "is having", "were having"]],
+["m1", "m", "Our captain ___ play in every position.", ["can", "can to", "cans", "is can"]],
+["m1", "c", "You should to sleep more.", ["you should sleep more"]],
+["m1", "c", "She can speaks English.", ["she can speak english"]],
+["m1", "c", "We must to win.", ["we must win"]],
+["m1", "r", "So nuotare.", ["i can swim", "i know how to swim"]],
+["m1", "m", "You should ___ more.", ["study", "to study", "studied", "studies"]],
+["m1", "m", "Can you ___ me, please?", ["help", "to help", "helped", "helping"]],
+["m2", "m", "You ___ use your phone here: it's forbidden.", ["mustn't", "don't have to", "needn't", "haven't to"]],
+["m2", "m", "Tomorrow is a holiday, so we ___ go to school.", ["don't have to", "mustn't", "haven't to", "don't must"]],
+["m2", "n", "I have to train today.", ["i do not have to train today"]],
+["m2", "n", "She has to work on Sunday.", ["she does not have to work on sunday"]],
+["m2", "n", "We have to wait.", ["we do not have to wait"]],
+["m2", "m", "Players ___ touch the ball with their hands.", ["mustn't", "don't have to", "needn't", "don't must"]],
+["m2", "m", "The ticket is free: you ___ pay.", ["don't have to", "mustn't", "haven't to", "don't must"]],
+["m3", "m", "I think {T} ___ the next match.", ["will win", "will wins", "will to win", "will won"]],
+["m3", "w", "I ___ (call) you tomorrow.", ["will call"]],
+["m3", "r", "Ti chiamerò.", ["i will call you", "i will phone you", "i will ring you", "i am going to call you"]],
+["m3", "n", "They will arrive late.", ["they will not arrive late"]],
+["m3", "d", "She will come to the party.", ["will she come to the party"]],
+["m3", "w", "We ___ (be) there at six.", ["will be"]],
+["m3", "m", "Don't worry, I ___ you.", ["will help", "helped", "will helped", "will to help"]],
+["k1", "m", "This exam is ___ the last one.", ["more difficult than", "difficulter than", "more difficult that", "most difficult than"]],
+["k1", "w", "Our stadium is ___ (small) than theirs.", ["smaller"]],
+["k1", "w", "Today is ___ (hot) than yesterday.", ["hotter"]],
+["k1", "w", "Your idea is ___ (good) than mine.", ["better"]],
+["k1", "w", "For me maths is ___ (easy) than physics.", ["easier"]],
+["k1", "w", "The book is ___ (interesting) than the film.", ["more interesting"]],
+["k1", "m", "Paolo is taller ___ me.", ["than", "that", "of", "as"]],
+["k2", "m", "She isn't as tall ___ her brother.", ["as", "than", "like", "that"]],
+["k2", "w", "It's the ___ (good) match of the year.", ["best"]],
+["k2", "w", "He is the ___ (young) player in the team.", ["youngest"]],
+["k2", "w", "This is the ___ (difficult) question of all.", ["most difficult"]],
+["k2", "w", "January is the ___ (cold) month here.", ["coldest"]],
+["k2", "m", "This is ___ stadium in the city.", ["the oldest", "the older", "the most old", "oldest"]],
+["k2", "m", "My bag is as heavy ___ yours.", ["as", "than", "like", "that"]],
+["a1", "w", "My brother ___ (play) in defence.", ["plays"]],
+["a1", "c", "She work in a shop.", ["she works in a shop"]],
+["a1", "c", "My mum go to work by car.", ["my mum goes to work by car", "my mom goes to work by car"]],
+["a2", "c", "The team training now.", ["the team is training now", "the team are training now"]],
+["a2", "w", "I ___ (read) a good book at the moment.", ["am reading"]],
+["a2", "c", "It raining.", ["it is raining"]],
+["a3", "w", "She usually ___ (walk) to school.", ["walks"]],
+["a3", "w", "Look! He ___ (run).", ["is running"]],
+["a3", "w", "Every Sunday we ___ (visit) our grandparents.", ["visit"]],
+["a4", "c", "I am agree with you.", ["i agree with you"]],
+["a4", "c", "I am understanding the rule.", ["i understand the rule"]],
+["a4", "w", "At the moment I ___ (need) a break.", ["need"]],
+["b1", "c", "She don't like coffee.", ["she does not like coffee"]],
+["b1", "n", "My dad watches TV.", ["my dad does not watch tv"]],
+["b1", "c", "He doesn't plays on Mondays.", ["he does not play on mondays"]],
+["b2", "d", "Your sister speaks English.", ["does your sister speak english"]],
+["b2", "d", "The shop opens at nine.", ["does the shop open at nine", "does the shop open at 9"]],
+["b2", "c", "Do he play football?", ["does he play football"]],
+["b3", "r", "Dove lavora tua sorella?", ["where does your sister work", "where is your sister working"]],
+["b3", "r", "A che ora ti alzi?", ["what time do you get up", "when do you get up", "at what time do you get up"]],
+["b3", "c", "Where he lives?", ["where does he live"]],
+["b4", "n", "I am ready.", ["i am not ready"]],
+["b4", "d", "She is your sister.", ["is she your sister"]],
+["b4", "c", "Do you are tired?", ["are you tired"]],
+["c1", "w", "We ___ (arrive) at six yesterday.", ["arrived"]],
+["c1", "w", "She ___ (help) me last week.", ["helped"]],
+["c1", "c", "Yesterday I play with my friends.", ["yesterday i played with my friends", "i played with my friends yesterday"]],
+["c2", "w", "We ___ (buy) a new car last month.", ["bought"]],
+["c2", "w", "He ___ (see) his friends last night.", ["saw"]],
+["c2", "c", "She goed home.", ["she went home"]],
+["c3", "c", "I didn't went out.", ["i did not go out"]],
+["c3", "n", "He saw the match.", ["he did not see the match"]],
+["c3", "c", "They don't played yesterday.", ["they did not play yesterday"]],
+["c4", "r", "Dove sei andato?", ["where did you go"]],
+["c4", "c", "Did you saw the match?", ["did you see the match"]],
+["c4", "d", "She bought a new phone.", ["did she buy a new phone"]]];
+const RI=Object.fromEntries(R.map(r=>[r[0],r]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),$=i=>document.getElementById(i),app=$("app");
+const norm=s=>(" "+s.toLowerCase().replace(/[’‘`´]/g,"'")+" ").replace(/\b(do|does|did|is|are|was|were|should|must)nt\b/g,"$1n't").replace(/\bcan't\b|\bcant\b|\bcannot\b/g,"can not").replace(/\bwon't\b|\bwont\b/g,"will not").replace(/\bim\b/g,"i'm").replace(/'ll\b/g," will").replace(/n't\b/g," not").replace(/'m\b/g," am").replace(/'re\b/g," are").replace(/'s\b/g," is").replace(/[.,!?;:"]/g," ").replace(/\s+/g," ").trim();
+const right=(e,v)=>{if(e[1]==="m")return v===e[3][0];const n=norm(v);return e[3].some(a=>norm(a)===n||e[1]==="w"&&norm(fill(e[2]).replace(/\s*\([^)]*\)/,"").replace("___",a))===n)};
+const cap=s=>s[0].toUpperCase()+s.slice(1).replace(/\b(i|rome|mondays?|sunday|english|london)\b/g,x=>x[0].toUpperCase()+x.slice(1)).replace(/\btv\b/,"TV");
+const sol=e=>e[1]==="m"||e[1]==="w"?e[3][0]:cap(e[3][0])+(e[1]==="d"||e[1]!=="n"&&e[2].endsWith("?")?"?":".");
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const KEY="grammar-league-v1",OLD="hora-risalita-v1",fresh=()=>({team:"",kit:0,ku:0,ep:0,v:"kit",ser:0,g:0,tot:0,day:0,dn:0,rules:{},seen:{},m:null});let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ini=()=>([...S.team.trim()][0]||"?").toUpperCase(),fill=t=>t.replace("{T}",()=>S.team),tidy=t=>String(t??"").replace(/\s+/g," ").trim().slice(0,20);
+const crest=()=>`<svg viewBox="0 0 200 230" role="img" aria-label="Stemma della squadra"><path d="M12 14Q100 -6 188 14V120Q188 190 100 224Q12 190 12 120Z" fill="#fff"/><path d="M22 23Q100 6 178 23V119Q178 181 100 212Q22 181 22 119Z" fill="var(--c1)"/><path d="M22 119V84L178 30V65Z" fill="var(--c2)"/><text id="ini" x="100" y="164" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="130" fill="#fff" stroke="var(--c1)" stroke-width="12" paint-order="stroke">${esc(ini())}</text></svg>`;
+const playedToday=()=>S.day===today()?S.dn:0;
+function show(){const k=KITS[S.kit];document.documentElement.style.setProperty("--c1",k[1]);document.documentElement.style.setProperty("--c2",k[2]);({kit:kit,home:home,match:match,end:end,dev:dev})[S.v]();save()}
+const go=v=>{S.v=v;show();scrollTo(0,0)};
+function kit(){app.innerHTML=`<section class="club"><div class="w"><div><h1>La tua squadra riparte dalla Serie D</h1><p>Un grande club, un fallimento, una nuova squadra. Sei l'allenatore: riportala in Serie A.</p></div>${crest()}</div></section><section class="w"><h2>La squadra</h2><label for="tm">Nome</label><input id="tm" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(S.team)}" style="margin-bottom:28px"><h2>I colori</h2><div class="kits">${KITS.map((k,i)=>`<button aria-pressed="${i===S.kit}" id="k${i}"><i style="background:linear-gradient(90deg,${k[1]} 50%,${k[2]} 50%)"></i>${k[0]}</button>`).join("")}</div><div class="row"><button class="p" id="ok">Conferma</button>${S.tot?"":`<button id="al">Ho già giocato altrove</button>`}</div></section>`;
+ KITS.forEach((_,i)=>$("k"+i).onclick=()=>{S.kit=i;show();$("k"+i).focus()});const ck=()=>$("ok").disabled=!tidy(S.team);$("tm").oninput=()=>{S.team=$("tm").value;$("ini").textContent=ini();ck();save()};ck();$("ok").onclick=()=>{S.team=tidy(S.team);S.ku=Date.now();go("home");sync()};if($("al"))$("al").onclick=()=>go("dev")}
+const opp=()=>{const o=OPP[S.ser];return o[S.g%o.length]};
+const status=id=>{const r=S.rules[id];return!r?"Da iniziare":r.b<=1?"Da riprendere":r.b>=4?"Solida":"In allenamento"};
+function home(){const[n,need]=SER[S.ser],left=need-S.g,fr=playedToday()>=MAXDAY;
+ app.innerHTML=`<section class="club"><div class="w"><div><h1>${S.ser===3?esc(S.team)+" in Serie A":left===1?"Una vittoria alla promozione":left+" vittorie alla promozione"}</h1><p>${S.m?"Hai una partita in corso.":fr?"Per oggi il campionato è fermo. Puoi giocare un'amichevole per ripassare.":"Prossima partita: "+esc(S.team)+" - "+opp()+". 10 esercizi, circa 10 minuti."}</p><button class="p" id="pl">${S.m?"Riprendi la partita":fr?"Gioca un'amichevole":"Gioca la partita"}</button></div>${crest()}</div></section>
+ <section class="w"><h2>La risalita</h2><div class="steps">${SER.map((s,i)=>`<div class="${i<S.ser?"done":i===S.ser?"now":""}" style="padding-bottom:${16+i*16}px">${s[0]}<small>${i<S.ser?"Promossi":i===S.ser?(s[1]?S.g+" su "+s[1]:"Traguardo"):s[1]?s[1]+" vittorie":"Traguardo"}</small></div>`).join("")}</div><p class="mut" style="margin-top:14px">Non si retrocede mai. Contano fino a due partite al giorno.</p></section>
+ <section class="w" style="padding-top:0"><h2>Le regole</h2><div class="rules">${["Essere","Presente","Domande e negazioni","Passato","Modali e futuro","Confronti"].map(a=>`<div><h3>${a}</h3>${R.filter(r=>r[1]===a).map(r=>`<p>${r[2]}<span>${status(r[0])}</span></p>`).join("")}</div>`).join("")}</div><div class="row"><button id="dv">Progressi e dispositivi</button><button id="col">Cambia nome e colori</button></div><p class="mut" id="sy" role="status" style="margin-top:14px">${esc(syMsg())}</p></section>`;
+ $("pl").onclick=()=>{if(!S.m)build(fr);go("match")};$("col").onclick=()=>go("kit");$("dv").onclick=()=>go("dev")}
+// nelle regole nuove prima si riconosce (1 a scelta), poi si scrive (2)
+// partita: ripasso delle regole in scadenza (deboli prima) e 2-3 regole nuove, con frasi viste meno spesso
+function build(fr){const t=today(),used=new Set(),take=(id,n)=>{const p=shuf(E.map((e,i)=>i).filter(i=>E[i][0]===id&&!used.has(i))).sort((a,b)=>(S.seen[a]||0)-(S.seen[b]||0)||(E[a][1]==="m")-(E[b][1]==="m")).slice(0,n);p.forEach(i=>used.add(i));return p};
+ const known=R.map(r=>r[0]).filter(i=>S.rules[i]),weak=known.filter(i=>S.rules[i].b<=1).length,nw=R.map(r=>r[0]).filter(i=>!S.rules[i]).slice(0,fr&&known.length?0:known.length?(weak>4?0:weak>2?1:2):2);
+ const L=[];nw.forEach(id=>{L.push({l:id});const f=E.map((e,i)=>i).filter(i=>E[i][0]===id&&E[i][1]==="m"),i0=shuf(f)[0];used.add(i0);[i0,...take(id,2)].forEach(i=>L.push({i}))});
+ const due=known.slice().sort((a,b)=>(S.rules[a].d<=t?0:1)-(S.rules[b].d<=t?0:1)||S.rules[a].b-S.rules[b].b||S.rules[a].d-S.rules[b].d),pool=due.length?due:nw;
+ const rev=[];for(let k=0;rev.length<10-nw.length*3&&k<60;k++)rev.push(...take(pool[k%pool.length],1));
+ const list=known.length?rev.slice(0,2).map(i=>({i})).concat(L,rev.slice(2).map(i=>({i}))):L.concat(rev.map(i=>({i})));
+ S.m={list,p:0,ok:0,rec:0,miss:[],res:{},fr:!!fr,opp:opp(),ans:null,n:0,o:{}}}
+function match(){const m=S.m;if(!m)return go("home");const c=m.list[m.p];
+ if(c.l){const r=RI[c.l];app.innerHTML=`<section class="w play"><p class="mut">${esc(S.team)} - ${m.opp}</p><div class="board"><h2>${r[2]}</h2><p>${esc(r[4])}</p><p lang="en"><strong>${esc(r[5])}</strong></p></div><div class="row"><button class="p" id="nx">In campo</button><button id="ex">Esci</button></div></section>`;$("nx").onclick=adv;$("ex").onclick=()=>go("home");return}
+ const e=E[c.i],r=RI[e[0]],lab={m:"Completa la frase",w:r[3],c:"Trova l'errore e riscrivi la frase corretta",n:"Riscrivi la frase alla forma negativa",d:"Trasforma in domanda",r:"Traduci in inglese"}[e[1]],an=m.ans!==null,good=an&&right(e,m.ans);
+ if(e[1]==="m")m.o[c.i]??=shuf(e[3]);
+ app.innerHTML=`<section class="w play"><div class="top"><strong>${c.r?"Recupero":m.n*9+1+"° minuto"}</strong><span class="mut">${esc(S.team)} - ${m.opp}${m.fr?" (amichevole)":""}</span></div><div class="bar"><i style="width:${c.r?100:m.n*10}%"></i></div><div class="mut">${lab}</div><div class="q" lang="${e[1]==="r"?"it":"en"}">${esc(fill(e[2]).replace("___","_____"))}</div>
+ ${e[1]==="m"?`<div class="opts" lang="en">${m.o[c.i].map((o,k)=>`<button id="o${k}" ${an?"disabled":""} class="${an&&o===e[3][0]?"r":an&&o===m.ans?"x":""}">${esc(o)}</button>`).join("")}</div>`:`<input id="ans" aria-label="La tua risposta" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Scrivi qui" ${an?"disabled":""} value="${esc(m.ans||"")}">`}
+ ${an?`<div class="fb" role="status">${good?`<p class="ok">Giusto.</p>`:`<p class="no">Non è corretto.</p><p>Risposta corretta: <strong lang="en">${esc(sol(e))}</strong></p><p>${esc(r[4])}</p>${e[1]==="m"?"":`<label for="fix">Riscrivila corretta per continuare</label><input id="fix" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:8px">`}`}</div>`:""}
+ <div class="row">${an?`<button class="p" id="nx">Avanti</button>`:e[1]==="m"?"":`<button class="p" id="ck" disabled>Controlla</button>`}${an?"":`<button id="dk">Non lo so</button>`}<button id="ex">Esci</button></div></section>`;
+ $("ex").onclick=()=>go("home");
+ const give=v=>{m.ans=v;const g=right(e,v);if(c.r){if(g)m.rec++}else{m.n++;S.seen[c.i]=(S.seen[c.i]||0)+1;m.res[e[0]]=(m.res[e[0]]??true)&&g;if(g)m.ok++;else m.list.push({i:c.i,r:1})}show()};
+ if(!an){$("dk").onclick=()=>give("");if(e[1]==="m")m.o[c.i].forEach((o,k)=>$("o"+k).onclick=()=>give(o));else{const a=$("ans");a.oninput=()=>$("ck").disabled=!a.value.trim();a.onkeydown=k=>{if(k.key==="Enter"&&a.value.trim()){k.preventDefault();give(a.value)}};$("ck").onclick=()=>give(a.value);a.focus({preventScroll:true})}}
+ else{$("nx").onclick=adv;const f=$("fix");if(f){$("nx").disabled=true;f.oninput=()=>$("nx").disabled=!right(e,f.value);f.onkeydown=k=>{if(k.key==="Enter"&&!$("nx").disabled){k.preventDefault();adv()}};f.focus({preventScroll:true})}else $("nx").focus({preventScroll:true})}}
+function adv(){const m=S.m;m.ans=null;m.p++;if(m.p<m.list.length){show();scrollTo(0,0);return}
+ const t=today(),got=m.ok+m.rec,win=got>=6;for(const id in m.res){const r=S.rules[id]||{b:0,d:0};if(m.res[id]){if(r.d<=t)r.b=Math.min(5,r.b+1)}else r.b=1;r.d=t+DAYS[r.b];r.t=Date.now();S.rules[id]=r}
+ S.tot++;let up=false;if(win&&!m.fr){S.dn=playedToday()+1;S.day=t;S.g++;if(SER[S.ser][1]&&S.g>=SER[S.ser][1]){S.ser++;S.g=0;up=true}}
+ S.last={opp:m.opp,ok:m.ok,rec:m.rec,win,fr:m.fr,up,sc:got>=9?[3,0]:win?[2,1]:got>=3?[1,1]:[0,0],bad:Object.keys(m.res).filter(i=>!m.res[i])};S.m=null;go("end");sync()}
+function end(){const l=S.last;app.innerHTML=`<section class="club"><div class="w" style="display:block"><h1 style="text-align:center;margin-bottom:20px">${l.up?"Promossi in "+SER[S.ser][0]:l.win?"Vittoria":"Pareggio"}</h1><div class="score"><span>${esc(S.team)}</span><div class="big">${l.sc[0]} - ${l.sc[1]}</div><span>${l.opp}</span></div></div></section>
+ <section class="w play"><p><strong>${l.ok} risposte giuste al primo tentativo</strong>${l.rec?`, ${l.rec===1?"1 errore corretto":l.rec+" errori corretti"} nel recupero`:""}.</p>
+ <p>${l.up&&S.ser===3?esc(S.team)+" è di nuovo in Serie A.":l.fr?"Era un'amichevole: non conta per la classifica, ma il ripasso sì.":l.win?"La vittoria conta per la promozione.":"Per vincere servono almeno 6 risposte giuste, recupero compreso. La partita si rigioca."}</p>
+ ${l.bad.length?`<h2 style="margin-top:28px">Analisi della partita</h2>${l.bad.map(i=>`<p><strong>${RI[i][2]}.</strong> ${esc(RI[i][4])}</p>`).join("")}<p class="mut">Queste regole tornano nelle prossime partite, con altre frasi.</p>`:`<p>Nessuna regola da rivedere in questa partita.</p>`}<div class="row"><button class="p" id="hm">Torna al club</button></div></section>`;$("hm").onclick=()=>go("home")}
+
+// ---------- progressi: copia di riserva e allineamento tra dispositivi ----------
+const WEB=/\.github\.io$|^localhost$/.test(location.hostname),OWNER="felicat-hub",FILE="progressi.json",SK="grammar-league-chiave-v1",AK="grammar-league-archivio-v1";
+const int=(x,a,b)=>Math.min(b,Math.max(a,Math.floor(Number(x)||0)));
+function clean(x){if(!x||typeof x!=="object"||!x.rules)return null;const o={team:tidy(x.team),kit:int(x.kit,0,KITS.length-1),ku:int(x.ku,0,1e14),ep:int(x.ep,0,1e14),ser:int(x.ser,0,3),g:int(x.g,0,1e5),tot:int(x.tot,0,1e6),day:int(x.day,0,1e6),dn:int(x.dn,0,99),rules:{},seen:{}};
+ for(const r of R){const y=x.rules[r[0]];if(y)o.rules[r[0]]={b:int(y.b,0,5),d:int(y.d,0,1e6),t:int(y.t,0,1e14)}}
+ E.forEach((_,i)=>{const n=int(x.seen?.[i],0,1e5);if(n)o.seen[i]=n});return o}
+// unione: per ogni regola vale l'esito più recente, la risalita non torna mai indietro; dopo un azzeramento vale solo la partita nuova
+function merge(a,b){if(a.ep!==b.ep)return a.ep>b.ep?a:b;const o={...a},k=a.ku>=b.ku?a:b;o.kit=k.kit;o.team=k.team;o.ku=k.ku;o.tot=Math.max(a.tot,b.tot);
+ const c=a.ser!==b.ser?(a.ser>b.ser?a:b):a.g>=b.g?a:b;o.ser=c.ser;o.g=c.g;o.day=Math.max(a.day,b.day);o.dn=Math.max(a.day===o.day?a.dn:0,b.day===o.day?b.dn:0);
+ o.rules={};o.seen={};for(const r of R){const x=a.rules[r[0]],y=b.rules[r[0]],w=!x?y:!y?x:(y.t>x.t?y:x);if(w)o.rules[r[0]]=w}
+ E.forEach((_,i)=>{const n=Math.max(a.seen[i]||0,b.seen[i]||0);if(n)o.seen[i]=n});return o}
+function absorb(x){const c=clean(x);if(!c)return false;const reset=c.ep>S.ep,was=S.v;Object.assign(S,merge(clean(S),c));if(reset)S.m=null;if(was==="kit"&&S.tot)S.v="home";if(reset&&was==="match")S.v="home";save();if(S.v!==was||S.v==="home")show();return true}
+// il nome della squadra può avere accenti o emoji
+const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))),un64=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))));
+const slot=n=>({get(){try{return localStorage.getItem(n)||""}catch(e){return""}},set(k){try{k?localStorage.setItem(n,k):localStorage.removeItem(n)}catch(e){}}}),Key=slot(SK),Arch=slot(AK);
+let sy="",chain=Promise.resolve();
+const syMsg=()=>!WEB?"":!Key.get()?"I progressi sono salvati solo in questo browser.":sy||"Allineamento attivo.";
+const say=t=>{sy=t;if($("sy"))$("sy").textContent=syMsg()};
+const api=async(o)=>{const r=await fetch(`https://api.github.com/repos/${OWNER}/${Arch.get()}/contents/${FILE}`,{cache:"no-store",...o,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+Key.get()}});return r};
+const bad=c=>c===401?"La chiave non è valida o è scaduta.":c===403||c===404?"La chiave non dà accesso all'archivio dei progressi.":"Archivio non raggiungibile (errore "+c+").";
+async function run(){if(!WEB||!Key.get()||!Arch.get())return;try{
+ // un file che non c'è ancora e un accesso negato danno entrambi 404: si distinguono leggendo il repository
+ for(let n=0;n<4;n++){const r=await api();let sha,rem=null;
+  if(r.ok){const j=await r.json();sha=j.sha;try{rem=clean(un64(j.content.replace(/\s/g,"")))}catch(e){}if(!rem){say("Il file dei progressi in rete non è leggibile: non l'ho modificato.");return}absorb(rem)}
+  else if(r.status===404){const q=await fetch(`https://api.github.com/repos/${OWNER}/${Arch.get()}`,{cache:"no-store",headers:{Authorization:"Bearer "+Key.get()}});if(!q.ok){say(bad(q.status));return}}
+  else{say(bad(r.status));return}
+  const me=clean(S);if(rem&&JSON.stringify(clean(me))===JSON.stringify(rem)){say("Progressi allineati.");return}
+  const w=await api({method:"PUT",body:JSON.stringify({message:"Progressi",content:b64(me),...(sha?{sha}:{})})});
+  if(w.ok){say("Progressi allineati.");return}if(w.status!==409&&w.status!==422){say(bad(w.status));return}}
+ say("Allineamento rimandato alla prossima partita.")}catch(e){say("Sei offline: i progressi restano qui e si allineano dopo.")}}
+const sync=()=>chain=chain.then(run);
+const pack=()=>"GL1."+b64(clean(S));
+function dev(){const on=!!Key.get();app.innerHTML=`<section class="w play"><h1>Progressi e dispositivi</h1>
+ ${WEB?`<h2 style="margin-top:28px">Stessi progressi ovunque</h2><p>Inserisci archivio e chiave una volta in ogni browser che usi. La risalita riparte da dove l'avevi lasciata.</p>
+ <label for="ar">Archivio</label><input id="ar" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GrammarLeague-dati-1" value="${esc(Arch.get())}" style="margin-bottom:14px"><label for="ky">Chiave</label><input id="ky" type="password" autocomplete="off" spellcheck="false" placeholder="${on?"Già inserita in questo browser":"github_pat_..."}"><div class="row"><button class="p" id="ks">${on?"Allinea adesso":"Collega questo browser"}</button>${on?`<button id="ko">Scollega</button>`:""}</div><p id="sy" role="status" style="margin-top:14px">${esc(syMsg())}</p>
+ <p class="mut">Chi gestisce l'archivio può vedere i progressi: regole, partite, nome e colori della squadra. La chiave è personale: inseriscila solo sui tuoi dispositivi.</p>
+ <h2 style="margin-top:36px">Installa l'app</h2><p>Computer, Chrome o Edge: icona di installazione nella barra degli indirizzi. Android: menu del browser, poi Installa app. iPhone: Condividi, poi Aggiungi alla schermata Home. Dopo la prima apertura funziona anche senza internet.</p>`:""}
+ <h2 style="margin-top:36px">Copia dei progressi</h2><p>Copia il codice, poi incollalo in un altro browser per riprendere da lì.</p><div class="row" style="margin-top:0"><button id="cp">Copia il codice</button></div>
+ <div style="margin-top:18px"><label for="im">Codice da un altro browser</label><input id="im" autocomplete="off" spellcheck="false"></div><div class="row"><button id="ib">Carica il codice</button></div><p id="cm" role="status" style="margin-top:12px"></p>
+ <h2 style="margin-top:36px">Ricominciare</h2><p>Cancella risalita e regole${WEB&&on?", anche sugli altri dispositivi collegati":""}.</p><div class="row" style="margin-top:0"><button id="rs">Ricomincia da zero</button></div>
+ <div class="row" style="margin-top:36px"><button class="p" id="bk">Torna al club</button></div></section>`;
+ $("bk").onclick=()=>go(S.tot||S.ku?"home":"kit");
+ if(WEB){$("ks").onclick=async()=>{const k=$("ky").value.trim(),a=$("ar").value.trim();if(!/^[\w.-]+$/.test(a)||!(k||Key.get())){$("sy").textContent="Inserisci il nome dell'archivio e la chiave.";return}Arch.set(a);if(k)Key.set(k);$("ks").disabled=true;say("Collegamento in corso...");await sync();if(S.v==="dev")dev()};
+  if($("ko"))$("ko").onclick=()=>{Key.set("");Arch.set("");sy="";dev()}}
+ $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(pack());$("cm").textContent="Codice copiato."}catch(e){$("im").value=pack();$("im").select();$("cm").textContent="Copia il codice dalla casella qui sopra."}};
+ $("ib").onclick=()=>{let ok=false;try{const t=$("im").value.trim();const x=/^(GL1|HORA1)\./.test(t)?un64(t.slice(t.indexOf(".")+1)):null;if(x&&x.team===undefined)x.team="Hora";ok=!!x&&absorb(x)}catch(e){}$("cm").textContent=ok?"Progressi caricati.":"Questo codice non è valido: ricopialo per intero.";if(ok)sync()};
+ let a=0;$("rs").onclick=()=>{if(!a){a=1;$("rs").textContent="Cancellare tutto? Conferma";return}S={...fresh(),team:S.team,kit:S.kit,ep:Date.now()};go("kit");sync()}}
+const start=d=>{let x=d&&d.rules?d:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD))}catch(e){}if(x&&x.rules)S={...fresh(),...x,team:x.team??"Hora"};show();sync()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+globalThis.__t={E,R,right,sol,st:()=>S,sync};
+addEventListener("online",()=>sync());document.addEventListener("visibilitychange",()=>sync());
+if(WEB){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});try{navigator.storage?.persist?.()}catch(e){}}
+}</script></body></html>
