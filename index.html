@@ -182,7 +182,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1).replace(/\b(i|rome|mondays?|sunday|en
 const sol=e=>e[1]==="m"||e[1]==="w"?e[3][0]:cap(e[3][0])+(e[1]==="d"||e[1]!=="n"&&e[2].endsWith("?")?"?":".");
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-const KEY="grammar-league-v1",OLD="hora-risalita-v1",fresh=()=>({team:"",kit:0,ku:0,ep:0,v:"kit",ser:0,g:0,tot:0,day:0,dn:0,rules:{},seen:{},m:null});let S=fresh();
+const KEY="grammar-league-v1",OLD="hora-risalita-v1",fresh=()=>({team:"",kit:0,ku:0,ep:0,v:"kit",ser:0,g:0,tot:0,day:0,dn:0,rules:{},seen:{},log:[],m:null});let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ini=()=>([...S.team.trim()][0]||"?").toUpperCase(),fill=t=>t.replace("{T}",()=>S.team),tidy=t=>String(t??"").replace(/\s+/g," ").trim().slice(0,20);
 const crest=()=>`<svg viewBox="0 0 200 230" role="img" aria-label="Stemma della squadra"><path d="M12 14Q100 -6 188 14V120Q188 190 100 224Q12 190 12 120Z" fill="#fff"/><path d="M22 23Q100 6 178 23V119Q178 181 100 212Q22 181 22 119Z" fill="var(--c1)"/><path d="M22 119V84L178 30V65Z" fill="var(--c2)"/><text id="ini" x="100" y="164" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="130" fill="#fff" stroke="var(--c1)" stroke-width="12" paint-order="stroke">${esc(ini())}</text></svg>`;
@@ -216,12 +216,12 @@ function match(){const m=S.m;if(!m)return go("home");const c=m.list[m.p];
  ${an?`<div class="fb" role="status">${good?`<p class="ok">Giusto.</p>`:`<p class="no">Non è corretto.</p><p>Risposta corretta: <strong lang="en">${esc(sol(e))}</strong></p><p>${esc(r[4])}</p>${e[1]==="m"?"":`<label for="fix">Riscrivila corretta per continuare</label><input id="fix" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:8px">`}`}</div>`:""}
  <div class="row">${an?`<button class="p" id="nx">Avanti</button>`:e[1]==="m"?"":`<button class="p" id="ck" disabled>Controlla</button>`}${an?"":`<button id="dk">Non lo so</button>`}<button id="ex">Esci</button></div></section>`;
  $("ex").onclick=()=>go("home");
- const give=v=>{m.ans=v;const g=right(e,v);if(c.r){if(g)m.rec++}else{m.n++;S.seen[c.i]=(S.seen[c.i]||0)+1;m.res[e[0]]=(m.res[e[0]]??true)&&g;if(g)m.ok++;else m.list.push({i:c.i,r:1})}show()};
+ const give=v=>{m.ans=v;const g=right(e,v);if(c.r){if(g)m.rec++}else{m.n++;S.seen[c.i]=(S.seen[c.i]||0)+1;m.res[e[0]]=(m.res[e[0]]??true)&&g;const c1=(m.r??={})[e[0]]??=[0,0];c1[1]++;c1[0]+=+g;if(e[1]!=="m"){const w=m.w??=[0,0];w[1]++;w[0]+=+g}if(g)m.ok++;else m.list.push({i:c.i,r:1})}show()};
  if(!an){$("dk").onclick=()=>give("");if(e[1]==="m")m.o[c.i].forEach((o,k)=>$("o"+k).onclick=()=>give(o));else{const a=$("ans");a.oninput=()=>$("ck").disabled=!a.value.trim();a.onkeydown=k=>{if(k.key==="Enter"&&a.value.trim()){k.preventDefault();give(a.value)}};$("ck").onclick=()=>give(a.value);a.focus({preventScroll:true})}}
  else{$("nx").onclick=adv;const f=$("fix");if(f){$("nx").disabled=true;f.oninput=()=>$("nx").disabled=!right(e,f.value);f.onkeydown=k=>{if(k.key==="Enter"&&!$("nx").disabled){k.preventDefault();adv()}};f.focus({preventScroll:true})}else $("nx").focus({preventScroll:true})}}
 function adv(){const m=S.m;m.ans=null;m.p++;if(m.p<m.list.length){show();scrollTo(0,0);return}
  const t=today(),got=m.ok+m.rec,win=got>=6;for(const id in m.res){const r=S.rules[id]||{b:0,d:0};if(m.res[id]){if(r.d<=t)r.b=Math.min(5,r.b+1)}else r.b=1;r.d=t+DAYS[r.b];r.t=Date.now();S.rules[id]=r}
- S.tot++;let up=false;if(win&&!m.fr){S.dn=playedToday()+1;S.day=t;S.g++;if(SER[S.ser][1]&&S.g>=SER[S.ser][1]){S.ser++;S.g=0;up=true}}
+ S.tot++;S.log=S.log.concat({t:Date.now(),ok:m.ok,n:m.n,rec:m.rec,win:+win,fr:+m.fr,w:m.w||[0,0],r:m.r||{}}).slice(-MAXLOG);let up=false;if(win&&!m.fr){S.dn=playedToday()+1;S.day=t;S.g++;if(SER[S.ser][1]&&S.g>=SER[S.ser][1]){S.ser++;S.g=0;up=true}}
  S.last={opp:m.opp,ok:m.ok,rec:m.rec,win,fr:m.fr,up,sc:got>=9?[3,0]:win?[2,1]:got>=3?[1,1]:[0,0],bad:Object.keys(m.res).filter(i=>!m.res[i])};S.m=null;go("end");sync()}
 function end(){const l=S.last;app.innerHTML=`<section class="club"><div class="w" style="display:block"><h1 style="text-align:center;margin-bottom:20px">${l.up?"Promossi in "+SER[S.ser][0]:l.win?"Vittoria":"Pareggio"}</h1><div class="score"><span>${esc(S.team)}</span><div class="big">${l.sc[0]} - ${l.sc[1]}</div><span>${l.opp}</span></div></div></section>
  <section class="w play"><p><strong>${l.ok} risposte giuste al primo tentativo</strong>${l.rec?`, ${l.rec===1?"1 errore corretto":l.rec+" errori corretti"} nel recupero`:""}.</p>
@@ -230,18 +230,21 @@ function end(){const l=S.last;app.innerHTML=`<section class="club"><div class="w
 
 // ---------- progressi: copia di riserva e allineamento tra dispositivi ----------
 const WEB=/\.github\.io$|^localhost$/.test(location.hostname),OWNER="felicat-hub",FILE="progressi.json",SK="grammar-league-chiave-v1",AK="grammar-league-archivio-v1";
+// registro delle partite: solo punteggi, mai le risposte scritte
+const MAXLOG=300;
 const int=(x,a,b)=>Math.min(b,Math.max(a,Math.floor(Number(x)||0)));
-function clean(x){if(!x||typeof x!=="object"||!x.rules)return null;const o={team:tidy(x.team),kit:int(x.kit,0,KITS.length-1),ku:int(x.ku,0,1e14),ep:int(x.ep,0,1e14),ser:int(x.ser,0,3),g:int(x.g,0,1e5),tot:int(x.tot,0,1e6),day:int(x.day,0,1e6),dn:int(x.dn,0,99),rules:{},seen:{}};
+function clean(x){if(!x||typeof x!=="object"||!x.rules)return null;const o={team:tidy(x.team),kit:int(x.kit,0,KITS.length-1),ku:int(x.ku,0,1e14),ep:int(x.ep,0,1e14),ser:int(x.ser,0,3),g:int(x.g,0,1e5),tot:int(x.tot,0,1e6),day:int(x.day,0,1e6),dn:int(x.dn,0,99),rules:{},seen:{},log:[]};const pr=a=>[int(a?.[0],0,99),int(a?.[1],0,99)];
+ if(Array.isArray(x.log))for(const l of x.log.slice(-MAXLOG)){if(!l||!int(l.t,0,1e14))continue;const q={};for(const r of R)if(l.r?.[r[0]])q[r[0]]=pr(l.r[r[0]]);o.log.push({t:int(l.t,0,1e14),ok:int(l.ok,0,99),n:int(l.n,0,99),rec:int(l.rec,0,99),win:int(l.win,0,1),fr:int(l.fr,0,1),w:pr(l.w),r:q})}
  for(const r of R){const y=x.rules[r[0]];if(y)o.rules[r[0]]={b:int(y.b,0,5),d:int(y.d,0,1e6),t:int(y.t,0,1e14)}}
  E.forEach((_,i)=>{const n=int(x.seen?.[i],0,1e5);if(n)o.seen[i]=n});return o}
 // unione: per ogni regola vale l'esito più recente, la risalita non torna mai indietro; dopo un azzeramento vale solo la partita nuova
 function merge(a,b){if(a.ep!==b.ep)return a.ep>b.ep?a:b;const o={...a},k=a.ku>=b.ku?a:b;o.kit=k.kit;o.team=k.team;o.ku=k.ku;o.tot=Math.max(a.tot,b.tot);
  const c=a.ser!==b.ser?(a.ser>b.ser?a:b):a.g>=b.g?a:b;o.ser=c.ser;o.g=c.g;o.day=Math.max(a.day,b.day);o.dn=Math.max(a.day===o.day?a.dn:0,b.day===o.day?b.dn:0);
- o.rules={};o.seen={};for(const r of R){const x=a.rules[r[0]],y=b.rules[r[0]],w=!x?y:!y?x:(y.t>x.t?y:x);if(w)o.rules[r[0]]=w}
+ o.rules={};o.seen={};o.log=[...new Map(a.log.concat(b.log).map(l=>[l.t,l])).values()].sort((x,y)=>x.t-y.t).slice(-MAXLOG);for(const r of R){const x=a.rules[r[0]],y=b.rules[r[0]],w=!x?y:!y?x:(y.t>x.t?y:x);if(w)o.rules[r[0]]=w}
  E.forEach((_,i)=>{const n=Math.max(a.seen[i]||0,b.seen[i]||0);if(n)o.seen[i]=n});return o}
 function absorb(x){const c=clean(x);if(!c)return false;const reset=c.ep>S.ep,was=S.v;Object.assign(S,merge(clean(S),c));if(reset)S.m=null;if(was==="kit"&&S.tot)S.v="home";if(reset&&was==="match")S.v="home";save();if(S.v!==was||S.v==="home")show();return true}
 // il nome della squadra può avere accenti o emoji
-const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))),un64=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))));
+const b64=o=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(o)),c=>String.fromCharCode(c)).join("")),un64=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))));
 const slot=n=>({get(){try{return localStorage.getItem(n)||""}catch(e){return""}},set(k){try{k?localStorage.setItem(n,k):localStorage.removeItem(n)}catch(e){}}}),Key=slot(SK),Arch=slot(AK);
 let sy="",chain=Promise.resolve();
 const syMsg=()=>!WEB?"":!Key.get()?"I progressi sono salvati solo in questo browser.":sy||"Allineamento attivo.";
@@ -263,7 +266,7 @@ const pack=()=>"GL1."+b64(clean(S));
 function dev(){const on=!!Key.get();app.innerHTML=`<section class="w play"><h1>Progressi e dispositivi</h1>
  ${WEB?`<h2 style="margin-top:28px">Stessi progressi ovunque</h2><p>Inserisci archivio e chiave una volta in ogni browser che usi. La risalita riparte da dove l'avevi lasciata.</p>
  <label for="ar">Archivio</label><input id="ar" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GrammarLeague-dati-1" value="${esc(Arch.get())}" style="margin-bottom:14px"><label for="ky">Chiave</label><input id="ky" type="password" autocomplete="off" spellcheck="false" placeholder="${on?"Già inserita in questo browser":"github_pat_..."}"><div class="row"><button class="p" id="ks">${on?"Allinea adesso":"Collega questo browser"}</button>${on?`<button id="ko">Scollega</button>`:""}</div><p id="sy" role="status" style="margin-top:14px">${esc(syMsg())}</p>
- <p class="mut">Chi gestisce l'archivio può vedere i progressi: regole, partite, nome e colori della squadra. La chiave è personale: inseriscila solo sui tuoi dispositivi.</p>
+ <p class="mut">Chi gestisce l'archivio può vedere i progressi: quando giochi, i punteggi, le regole da riprendere, nome e colori della squadra. Non vede le risposte che scrivi. La chiave è personale: inseriscila solo sui tuoi dispositivi.</p>
  <h2 style="margin-top:36px">Installa l'app</h2><p>Computer, Chrome o Edge: icona di installazione nella barra degli indirizzi. Android: menu del browser, poi Installa app. iPhone: Condividi, poi Aggiungi alla schermata Home. Dopo la prima apertura funziona anche senza internet.</p>`:""}
  <h2 style="margin-top:36px">Copia dei progressi</h2><p>Copia il codice, poi incollalo in un altro browser per riprendere da lì.</p><div class="row" style="margin-top:0"><button id="cp">Copia il codice</button></div>
  <div style="margin-top:18px"><label for="im">Codice da un altro browser</label><input id="im" autocomplete="off" spellcheck="false"></div><div class="row"><button id="ib">Carica il codice</button></div><p id="cm" role="status" style="margin-top:12px"></p>

@@ -12,6 +12,10 @@ Restano nel browser. Per allinearli tra più browser serve un repository **priva
 
 In alternativa c'è *Copia il codice*, per spostare i progressi a mano.
 
+## Andamento
+
+`andamento.html` è una pagina di sola lettura: partite per settimana, risposte giuste al primo tentativo, regole più sbagliate. Usa archivio e chiave dell'utente, che possono essere anche di sola lettura. Se si aggiunge una regola in `index.html`, va aggiunta anche lì.
+
 ## Esercizi
 
 Regole ed esercizi sono in `index.html` (`R` ed `E`). I nuovi esercizi vanno aggiunti **in coda** a `E`, perché i progressi salvati usano la posizione. La prima opzione è sempre quella giusta. `{T}` diventa il nome della squadra.

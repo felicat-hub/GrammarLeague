@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Andamento Grammar League</title><link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--c:#8a1230;--bar:light-dark(#8a1230,#e0708a);--bg:light-dark(#fff,#121315);--ink:light-dark(#16181c,#f2f2f0);--mut:light-dark(#575c66,#b0b4bc);--line:light-dark(#d4d7dc,#3a3e46);--soft:light-dark(#f3f3f1,#1d1f23)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,b.k{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0;overflow-wrap:anywhere}h1{font-size:clamp(36px,7vw,56px)}h2{font-size:28px;margin:0 0 14px}p{margin:0 0 14px;max-width:65ch}.mut{color:var(--mut)}[hidden]{display:none!important}
+.w{max-width:960px;margin:auto;padding:clamp(22px,4vw,40px) max(16px,4vw)}header{background:var(--c);color:#fff}header p{margin:10px 0 0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px}.kp b{display:block;font-size:48px}.kp span{color:var(--mut)}
+.b{display:grid;grid-template-columns:92px minmax(0,1fr) 32px;gap:12px;align-items:center;margin-bottom:8px}.b i{display:block;height:20px;background:var(--bar);min-width:2px}.b em{font-style:normal;font-weight:600;text-align:right}
+.r{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:10px 0}.r span:last-child{color:var(--mut);text-align:right}
+label{display:block}input{width:100%;font:18px Barlow,system-ui,sans-serif;padding:12px 14px;min-height:50px;border:2px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:14px}
+button{font:600 17px/1.3 Barlow,system-ui,sans-serif;min-height:48px;padding:12px 22px;border-radius:8px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;margin:0 10px 10px 0}button.p{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid #e39a00;outline-offset:3px}
+</style></head><body>
+<header><div class="w"><h1 id="t">Andamento</h1><p id="s" role="status">Pagina di sola lettura: qui non si modifica niente.</p></div></header>
+<section class="w" id="f"><h2>Collega l'archivio</h2><form id="fm"><label for="ar">Archivio</label><input id="ar" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GrammarLeague-dati-1"><label for="ky">Chiave</label><input id="ky" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."><button class="p">Mostra l'andamento</button></form><p class="mut">Archivio e chiave restano in questo browser.</p></section>
+<div id="d" hidden><section class="w"><div class="kp" id="kp"></div></section>
+<section class="w"><h2>Partite per settimana</h2><div id="wk"></div><p class="mut">Obiettivo: 4-5 a settimana. Sono comprese le amichevoli.</p></section>
+<section class="w"><h2>Regole che sbaglia di più</h2><div id="er"></div></section>
+<section class="w"><h2>Ultime partite</h2><div id="lg"></div></section>
+<section class="w"><h2>Tutte le regole</h2><div id="rl"></div></section>
+<section class="w"><button id="up">Aggiorna</button><button id="ch">Cambia archivio o chiave</button></section></div>
+<script>{
+// sola lettura: questa pagina fa soltanto richieste GET
+const OWNER="felicat-hub",R=[["a1", "Presente", "La -s di he, she, it"], ["a2", "Presente", "Azione in corso"], ["b1", "Domande e negazioni", "Don't e doesn't"], ["b2", "Domande e negazioni", "Domande con do e does"], ["a3", "Presente", "Abitudine o adesso?"], ["b4", "Domande e negazioni", "Con be niente do"], ["c1", "Passato", "Verbi regolari"], ["c2", "Passato", "Verbi irregolari"], ["b3", "Domande e negazioni", "Where, what, when"], ["c3", "Passato", "Negazione al passato"], ["a4", "Presente", "Verbi senza -ing"], ["c4", "Passato", "Domande al passato"], ["e1", "Essere", "Am, is, are"], ["e2", "Essere", "Età, fame, freddo"], ["e3", "Essere", "Il soggetto c'è sempre"], ["p1", "Passato", "Was, were + -ing"], ["m1", "Modali e futuro", "Dopo can, should, must"], ["m2", "Modali e futuro", "Vietato o non necessario?"], ["m3", "Modali e futuro", "Will + forma base"], ["k1", "Confronti", "Più alto di"], ["k2", "Confronti", "Il più alto, alto come"]],SER=["Serie D","Serie C","Serie B","Serie A"];
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),num=x=>Math.max(0,Math.floor(Number(x)||0));
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){}return""};
+const AK="grammar-league-andamento-archivio",KK="grammar-league-andamento-chiave";
+const pct=(a,b)=>b?Math.round(a/b*100)+"%":"-",part=n=>n===1?"1 partita":n+" partite";
+const mon=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d},iso=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+const day=t=>new Date(t).toLocaleDateString("it-IT",{day:"numeric",month:"short"}),when=t=>new Date(t).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const st=r=>!r?"Da iniziare":num(r.b)<=1?"Da riprendere":num(r.b)>=4?"Solida":"In allenamento";
+function draw(x){const L=(Array.isArray(x.log)?x.log:[]).filter(l=>l&&num(l.t)).map(l=>({...l,t:num(l.t),ok:num(l.ok),n:num(l.n),rec:num(l.rec)})),rules=x.rules||{},now=mon(Date.now());
+ $("t").textContent="Andamento: "+(x.team||"squadra senza nome");
+ const last=L[L.length-1];$("s").textContent=(SER[num(x.ser)]||SER[3])+", "+part(num(x.tot))+" in totale. "+(last?"Ultima: "+when(last.t)+".":"Non ha ancora giocato.");
+ const wk=[];for(let k=7;k>=0;k--){const d=new Date(now);d.setDate(d.getDate()-7*k);wk.push([d,L.filter(l=>iso(mon(l.t))===iso(d)).length])}
+ const rec=L.slice(-10),sum=(a,f)=>a.reduce((s,l)=>s+num(f(l)),0);
+ $("kp").innerHTML=[[wk[7][1],"partite questa settimana"],[pct(sum(rec,l=>l.ok),sum(rec,l=>l.n)),"giuste al primo tentativo"],[pct(sum(rec,l=>l.w?.[0]),sum(rec,l=>l.w?.[1])),"giuste tra quelle da scrivere"],[R.filter(r=>st(rules[r[0]])==="Solida").length+" su "+R.length,"regole solide"]].map(k=>`<div><b class="k">${k[0]}</b><span>${k[1]}</span></div>`).join("")+(L.length?`<p class="mut" style="grid-column:1/-1;margin:0">Le due percentuali riguardano ${rec.length===1?"l'unica partita registrata":"le ultime "+rec.length+" partite"}.</p>`:"");
+ const mx=Math.max(5,...wk.map(w=>w[1]));$("wk").innerHTML=wk.map(w=>`<div class="b"><span>${day(w[0])}</span><i style="width:${w[1]/mx*100}%"></i><em>${w[1]}</em></div>`).join("");
+ const er=R.map(r=>{let ok=0,n=0;for(const l of L){ok+=num(l.r?.[r[0]]?.[0]);n+=num(l.r?.[r[0]]?.[1])}return{r,bad:n-ok,n}}).filter(e=>e.bad>0).sort((a,b)=>b.bad/b.n-a.bad/a.n||b.bad-a.bad).slice(0,6);
+ $("er").innerHTML=er.length?er.map(e=>`<div class="r"><span>${esc(e.r[2])}</span><span>${e.bad} ${e.bad===1?"errore":"errori"} su ${e.n}</span></div>`).join("")+'<p class="mut">Conta la prima risposta, dall\'inizio. Con pochi esercizi il dato è solo indicativo.</p>':`<p>${L.length?"Nessun errore registrato.":"Comparirà dopo la prima partita."}</p>`;
+ $("lg").innerHTML=L.length?L.slice(-10).reverse().map(l=>`<div class="r"><span>${esc(when(l.t))}</span><span>${l.fr?"Amichevole":l.win?"Vittoria":"Pareggio"}, ${l.ok} su ${l.n} al primo tentativo${l.rec?", "+l.rec+" nel recupero":""}</span></div>`).join(""):"<p>Comparirà dopo la prima partita.</p>";
+ $("rl").innerHTML=R.map(r=>`<div class="r"><span>${esc(r[2])}</span><span>${st(rules[r[0]])}</span></div>`).join("");$("f").hidden=true;$("d").hidden=false}
+const fail=m=>{$("s").textContent=m};
+async function load(){const a=ls(AK),k=ls(KK);if(!a||!k)return;fail("Caricamento...");try{const h={Accept:"application/vnd.github+json",Authorization:"Bearer "+k},u=`https://api.github.com/repos/${OWNER}/${a}`;
+ const r=await fetch(u+"/contents/progressi.json",{cache:"no-store",headers:h});
+ if(r.ok){const j=await r.json();draw(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,"")),c=>c.charCodeAt(0)))));return}
+ if(r.status===404&&(await fetch(u,{cache:"no-store",headers:h})).ok){draw({});$("t").textContent="Andamento";fail("L'archivio è collegato, ma non ci sono ancora progressi.");return}
+ form();fail(r.status===401?"La chiave non è valida o è scaduta.":"La chiave non dà accesso a questo archivio.")}catch(e){fail("Dati non raggiungibili: controlla la connessione e riprova.")}}
+function form(){$("ar").value=ls(AK);$("ky").value="";$("f").hidden=false;$("d").hidden=true}
+$("fm").onsubmit=e=>{e.preventDefault();const a=$("ar").value.trim(),k=$("ky").value.trim();if(!/^[\w.-]+$/.test(a)||!(k||ls(KK))){fail("Inserisci il nome dell'archivio e la chiave.");return}ls(AK,a);if(k)ls(KK,k);load()};
+$("up").onclick=load;$("ch").onclick=form;$("ar").value=ls(AK);load();
+}</script></body></html>
