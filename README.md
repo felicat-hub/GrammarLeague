@@ -12,6 +12,13 @@ Restano nel browser. Per allinearli tra più browser serve un repository **priva
 
 In alternativa c'è *Copia il codice*, per spostare i progressi a mano.
 
+## Promemoria serale
+
+In *Progressi e dispositivi* il dispositivo si iscrive e l'iscrizione finisce in `promemoria/` nel repository dei dati. Lì l'azione *Promemoria serale* controlla ogni sera alle 19, ora italiana: avvisa solo se oggi non c'è stata nessuna partita e nella settimana sono meno di 5.
+
+- Per un nuovo utente copiare la cartella `.github` da `GrammarLeague-dati-1` e aggiungere il secret `VAPID_PRIVATE_KEY`, uguale per tutti gli archivi. La chiave pubblica è in `index.html` e in `invia.cjs`.
+- Per una prova: *Actions → Promemoria serale → Run workflow*.
+
 ## Andamento
 
 `andamento.html` è una pagina di sola lettura: partite per settimana, risposte giuste al primo tentativo, regole più sbagliate. Usa archivio e chiave dell'utente, che possono essere anche di sola lettura. Se si aggiunge una regola in `index.html`, va aggiunta anche lì.

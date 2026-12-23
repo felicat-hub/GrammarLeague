@@ -249,7 +249,7 @@ const slot=n=>({get(){try{return localStorage.getItem(n)||""}catch(e){return""}}
 let sy="",chain=Promise.resolve();
 const syMsg=()=>!WEB?"":!Key.get()?"I progressi sono salvati solo in questo browser.":sy||"Allineamento attivo.";
 const say=t=>{sy=t;if($("sy"))$("sy").textContent=syMsg()};
-const api=async(o)=>{const r=await fetch(`https://api.github.com/repos/${OWNER}/${Arch.get()}/contents/${FILE}`,{cache:"no-store",...o,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+Key.get()}});return r};
+const api=async(o,f=FILE)=>{const r=await fetch(`https://api.github.com/repos/${OWNER}/${Arch.get()}/contents/${f}`,{cache:"no-store",...o,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+Key.get()}});return r};
 const bad=c=>c===401?"La chiave non è valida o è scaduta.":c===403||c===404?"La chiave non dà accesso all'archivio dei progressi.":"Archivio non raggiungibile (errore "+c+").";
 async function run(){if(!WEB||!Key.get()||!Arch.get())return;try{
  // un file che non c'è ancora e un accesso negato danno entrambi 404: si distinguono leggendo il repository
@@ -262,11 +262,45 @@ async function run(){if(!WEB||!Key.get()||!Arch.get())return;try{
   if(w.ok){say("Progressi allineati.");return}if(w.status!==409&&w.status!==422){say(bad(w.status));return}}
  say("Allineamento rimandato alla prossima partita.")}catch(e){say("Sei offline: i progressi restano qui e si allineano dopo.")}}
 const sync=()=>chain=chain.then(run);
+
+// ---------- promemoria serale: il dispositivo si iscrive e l'azione del repository dei dati manda l'avviso ----------
+const VAPID="BFAFZ_f0Ix_M3UfpZTzvgp78jxP3SbuPh49_wj3BkS8XRKD0Ldx64Jc3bJvH-GK1ubgzWpBU8hxgIQIa_M25umU",RK="grammar-league-promemoria-v1",ORA=19,ICO={icon:"icons/icon-192.png",badge:"icons/badge-96.png",tag:"promemoria"};
+const Rem={
+ ok:()=>WEB&&"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window,
+ ios:()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,
+ inst:()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,
+ rec(){try{return JSON.parse(localStorage.getItem(RK)||"null")}catch(e){return null}},
+ set(r){try{r?localStorage.setItem(RK,JSON.stringify(r)):localStorage.removeItem(RK)}catch(e){}},
+ reg:()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(()=>n({msg:"L'app non è pronta: chiudila e riaprila."}),8000))]),
+ key:()=>Uint8Array.from(atob((VAPID+"=".repeat((4-VAPID.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),
+ dev(){const u=navigator.userAgent;return/Android/.test(u)?"Android":this.ios()?"iPhone/iPad":/Windows/.test(u)?"PC Windows":/Mac/.test(u)?"Mac":"altro"},
+ async sha(p){const r=await api({},p);if(r.status===404)return null;if(!r.ok)throw{msg:bad(r.status)};return(await r.json()).sha},
+ async save(sub,old){const p=old?.path||`promemoria/${Math.random().toString(36).slice(2,10)}.json`,sha=await this.sha(p);
+  const w=await api({method:"PUT",body:JSON.stringify({message:`Promemoria attivato (${this.dev()})`,content:b64({file:FILE,ora:ORA+":00",dispositivo:this.dev(),iscrizione:sub.toJSON()}),...(sha?{sha}:{})})},p);
+  if(!w.ok)throw{msg:bad(w.status)};this.set({path:p,endpoint:sub.endpoint,arch:Arch.get()})},
+ sub(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.key()})},
+ async on(){const p=await Notification.requestPermission();if(p!=="granted")throw{msg:p==="denied"?"Le notifiche sono bloccate: riattivale dalle impostazioni del dispositivo.":"Manca il permesso per le notifiche."};
+  const r=await this.reg();await this.save(await r.pushManager.getSubscription()||await this.sub(r),this.rec());
+  try{await r.showNotification("Promemoria attivi",{body:`Alle ${ORA}, se non hai ancora giocato, arriverà un avviso come questo.`,...ICO})}catch(e){}},
+ async off(){const c=this.rec();if(c&&Key.get()){const sha=await this.sha(c.path);if(sha){const w=await api({method:"DELETE",body:JSON.stringify({message:"Promemoria disattivato",sha})},c.path);if(!w.ok&&w.status!==404)throw{msg:bad(w.status)}}}
+  try{const u=await(await this.reg()).pushManager.getSubscription();if(u)await u.unsubscribe()}catch(e){}this.set(null)},
+ // il browser può cambiare l'iscrizione: all'avvio si aggiorna il file in rete
+ async check(){const c=this.rec();if(!c||!this.ok()||!Key.get()||Notification.permission!=="granted")return;const r=await this.reg(),u=await r.pushManager.getSubscription();if(u&&u.endpoint===c.endpoint)return;await this.save(u||await this.sub(r),c)},
+ html(){const on=this.rec();let b;
+  if(!this.ok())b=this.ios()&&!this.inst()?"<p>Su iPhone funzionano solo dall'app aggiunta alla schermata Home e aperta da lì.</p>":"<p>Questo browser non può ricevere notifiche. Su Android e computer usa Chrome o Edge.</p>";
+  else if(!Key.get())b="<p>Prima collega archivio e chiave qui sopra: servono per sapere se hai già giocato, anche altrove.</p>";
+  else if(Notification.permission==="denied")b="<p>Le notifiche sono bloccate. Riattivale dalle impostazioni del dispositivo o del browser, poi torna qui.</p>";
+  else b=on?`<p>Attivi su questo dispositivo.</p><div class="row" style="margin-top:0"><button id="rt">Prova la notifica</button><button id="rf">Disattiva</button></div>`:`<div class="row" style="margin-top:0"><button id="ro">Attiva i promemoria</button></div>`;
+  return`<h2 style="margin-top:36px">Promemoria serale</h2><p>Alle ${ORA} arriva un avviso se non hai ancora giocato. Se hai già giocato, o hai già fatto 5 partite in settimana, non arriva niente.</p>${b}<p id="rm" role="status" style="margin-top:12px"></p>`},
+ wire(){const st=t=>{if($("rm"))$("rm").textContent=t},run=(id,wait,f,done)=>{if($(id))$(id).onclick=async()=>{$(id).disabled=true;st(wait);try{await f();if(S.v==="dev"){dev();st(done)}}catch(e){if($(id))$(id).disabled=false;st(e?.msg||"Non riuscito: controlla la connessione e riprova.")}}};
+  run("ro","Attivazione in corso...",()=>this.on(),"Attivi. Dovrebbe essere arrivata una notifica di conferma.");run("rf","Disattivazione in corso...",()=>this.off(),"Disattivati su questo dispositivo.");
+  run("rt","Invio...",async()=>(await this.reg()).showNotification("Prova riuscita",{body:"Le notifiche arrivano su questo dispositivo.",...ICO}),"Inviata. Se non la vedi, controlla le impostazioni delle notifiche.")}};
 const pack=()=>"GL1."+b64(clean(S));
 function dev(){const on=!!Key.get();app.innerHTML=`<section class="w play"><h1>Progressi e dispositivi</h1>
  ${WEB?`<h2 style="margin-top:28px">Stessi progressi ovunque</h2><p>Inserisci archivio e chiave una volta in ogni browser che usi. La risalita riparte da dove l'avevi lasciata.</p>
  <label for="ar">Archivio</label><input id="ar" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GrammarLeague-dati-1" value="${esc(Arch.get())}" style="margin-bottom:14px"><label for="ky">Chiave</label><input id="ky" type="password" autocomplete="off" spellcheck="false" placeholder="${on?"Già inserita in questo browser":"github_pat_..."}"><div class="row"><button class="p" id="ks">${on?"Allinea adesso":"Collega questo browser"}</button>${on?`<button id="ko">Scollega</button>`:""}</div><p id="sy" role="status" style="margin-top:14px">${esc(syMsg())}</p>
  <p class="mut">Chi gestisce l'archivio può vedere i progressi: quando giochi, i punteggi, le regole da riprendere, nome e colori della squadra. Non vede le risposte che scrivi. La chiave è personale: inseriscila solo sui tuoi dispositivi.</p>
+ ${Rem.html()}
  <h2 style="margin-top:36px">Installa l'app</h2><p>Computer, Chrome o Edge: icona di installazione nella barra degli indirizzi. Android: menu del browser, poi Installa app. iPhone: Condividi, poi Aggiungi alla schermata Home. Dopo la prima apertura funziona anche senza internet.</p>`:""}
  <h2 style="margin-top:36px">Copia dei progressi</h2><p>Copia il codice, poi incollalo in un altro browser per riprendere da lì.</p><div class="row" style="margin-top:0"><button id="cp">Copia il codice</button></div>
  <div style="margin-top:18px"><label for="im">Codice da un altro browser</label><input id="im" autocomplete="off" spellcheck="false"></div><div class="row"><button id="ib">Carica il codice</button></div><p id="cm" role="status" style="margin-top:12px"></p>
@@ -274,11 +308,11 @@ function dev(){const on=!!Key.get();app.innerHTML=`<section class="w play"><h1>P
  <div class="row" style="margin-top:36px"><button class="p" id="bk">Torna al club</button></div></section>`;
  $("bk").onclick=()=>go(S.tot||S.ku?"home":"kit");
  if(WEB){$("ks").onclick=async()=>{const k=$("ky").value.trim(),a=$("ar").value.trim();if(!/^[\w.-]+$/.test(a)||!(k||Key.get())){$("sy").textContent="Inserisci il nome dell'archivio e la chiave.";return}Arch.set(a);if(k)Key.set(k);$("ks").disabled=true;say("Collegamento in corso...");await sync();if(S.v==="dev")dev()};
-  if($("ko"))$("ko").onclick=()=>{Key.set("");Arch.set("");sy="";dev()}}
+  if($("ko"))$("ko").onclick=async()=>{$("ko").disabled=true;if(Rem.rec())try{await Rem.off()}catch(e){$("ko").disabled=false;$("sy").textContent="Non riesco a disattivare i promemoria: riprova quando sei online.";return}Key.set("");Arch.set("");sy="";dev()};Rem.wire()}
  $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(pack());$("cm").textContent="Codice copiato."}catch(e){$("im").value=pack();$("im").select();$("cm").textContent="Copia il codice dalla casella qui sopra."}};
  $("ib").onclick=()=>{let ok=false;try{const t=$("im").value.trim();const x=/^(GL1|HORA1)\./.test(t)?un64(t.slice(t.indexOf(".")+1)):null;if(x&&x.team===undefined)x.team="Hora";ok=!!x&&absorb(x)}catch(e){}$("cm").textContent=ok?"Progressi caricati.":"Questo codice non è valido: ricopialo per intero.";if(ok)sync()};
  let a=0;$("rs").onclick=()=>{if(!a){a=1;$("rs").textContent="Cancellare tutto? Conferma";return}S={...fresh(),team:S.team,kit:S.kit,ep:Date.now()};go("kit");sync()}}
-const start=d=>{let x=d&&d.rules?d:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD))}catch(e){}if(x&&x.rules)S={...fresh(),...x,team:x.team??"Hora"};show();sync()};
+const start=d=>{let x=d&&d.rules?d:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD))}catch(e){}if(x&&x.rules)S={...fresh(),...x,team:x.team??"Hora"};show();sync().then(()=>Rem.check()).catch(()=>{})};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
 globalThis.__t={E,R,right,sol,st:()=>S,sync};
 addEventListener("online",()=>sync());document.addEventListener("visibilitychange",()=>sync());
